@@ -1,0 +1,45 @@
+steps:
+
+  # Step 1: Build the Docker image with proper tags
+
+  - name: 'gcr.io/cloud-builders/docker'
+
+    args: [
+
+      'build', 
+
+      '--tag=asia-south1-docker.pkg.dev/renald-practice/node-server-repo/server-image:$BUILD_ID', 
+
+      '--tag=asia-south1-docker.pkg.dev/renald-practice/node-server-repo/server-image:latest', 
+
+      '.'
+
+    ]
+ 
+  # Step 2: Push both tags to Artifact Registry
+
+
+  - name: 'gcr.io/cloud-builders/docker'
+
+    args: ['push', 'asia-south1-docker.pkg.dev/renald-practice/node-server-repo/server-image:latest']
+ 
+  # Step 3: Update your VM instance to run the container
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+
+    entrypoint: 'gcloud'
+
+    args: [
+
+      'compute', 'instances', 'update-container', 'node-vm',
+
+      '--zone=asia-south1-a',
+
+      '--container-image=asia-south1-docker.pkg.dev/renald-practice/node-server-repo/server-image:latest'
+
+    ]
+
+options:
+
+  logging: CLOUD_LOGGING_ONLY
+ 
